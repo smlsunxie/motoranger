@@ -36,6 +36,7 @@ class PartPicker
                 ->modalDescription('點分類展開零件,可跨分類複選,按「加入」帶入維修項目。')
                 ->modalSubmitActionLabel('加入')
                 ->modalWidth(Width::FourExtraLarge)
+                ->stickyModalFooter()
                 ->schema([
                     ToggleButtons::make('category')
                         ->label('分類')

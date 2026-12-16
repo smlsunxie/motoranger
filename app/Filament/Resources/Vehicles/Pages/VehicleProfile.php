@@ -61,6 +61,7 @@ class VehicleProfile extends Page
                 ->icon('heroicon-o-plus')
                 ->modalHeading('建立維修紀錄')
                 ->modalSubmitActionLabel('建立')
+                ->stickyModalFooter()
                 ->schema([
                     Select::make('status')
                         ->label('狀態')
