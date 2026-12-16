@@ -403,7 +403,11 @@ class MigrateLegacyData extends Command
         $count = 0;
         $photos = [];
 
-        $this->src()->table('event_detail')->orderBy('id')->chunk(1000, function ($details) use (&$count, &$photos, $orderIds, $partIds) {
+        // event_detail.name 只是代號(eventDetail-時間戳),舊站實際顯示的是零件 title
+        $this->src()->table('event_detail as d')
+            ->leftJoin('part as p', 'p.id', '=', 'd.part_id')
+            ->select('d.*', 'p.title as part_title', 'p.name as part_name')
+            ->orderBy('d.id')->chunk(1000, function ($details) use (&$count, &$photos, $orderIds, $partIds) {
             $rows = [];
             foreach ($details as $d) {
                 if (! isset($orderIds[$d->head_id])) {
@@ -412,12 +416,14 @@ class MigrateLegacyData extends Command
                 $qty = max(1, (int) $d->qty);
                 $price = max(0, $d->price);
 
+                $name = $d->part_title ?: ($d->part_name ?: $d->name);
+
                 $rows[] = [
                     'id' => $d->id,
                     'repair_order_id' => $d->head_id,
                     'part_id' => isset($partIds[$d->part_id]) ? $d->part_id : null,
                     'type' => 'part',
-                    'name' => $d->name,
+                    'name' => $name,
                     'qty' => $qty,
                     'price' => $price,
                     'cost' => max(0, $d->cost),
@@ -432,7 +438,7 @@ class MigrateLegacyData extends Command
                         'imageable_type' => 'App\\Models\\RepairOrder',
                         'imageable_id' => $d->head_id,
                         'path' => $path,
-                        'caption' => $d->name,
+                        'caption' => $name,
                         'created_at' => $d->date_created,
                         'updated_at' => $d->date_created,
                     ];
