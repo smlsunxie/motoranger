@@ -2,8 +2,8 @@
 
 汽機車維修紀錄系統 — 後台管理與前台網站操作手冊
 
-- 線上網址:<https://main.motoranger.net>
-- 後台入口:<https://main.motoranger.net/admin>
+- 線上網址:<https://motoranger.net>
+- 後台入口:<https://motoranger.net/admin>
 
 ## 目錄
 

@@ -2,7 +2,12 @@
 	email smlsun@gmail.com
 }
 
-main.motoranger.net {
+motoranger.net {
 	encode zstd gzip
 	reverse_proxy app:8000
+}
+
+# 舊網址/www 一律導向主網域(已印出的 QR 碼仍可用)
+www.motoranger.net, main.motoranger.net {
+	redir https://motoranger.net{uri} permanent
 }

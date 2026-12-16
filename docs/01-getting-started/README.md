@@ -2,7 +2,7 @@
 
 ## 1.1 登入系統
 
-開啟瀏覽器進入 **<https://main.motoranger.net/admin>**,輸入 E-Mail 與密碼後按「登入」。
+開啟瀏覽器進入 **<https://motoranger.net/admin>**,輸入 E-Mail 與密碼後按「登入」。
 
 ![登入頁](images/login.png)
 

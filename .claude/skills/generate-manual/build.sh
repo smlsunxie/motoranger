@@ -40,7 +40,7 @@ ol li, ul li { margin: 3px 0; }
 </style></head><body>
 HTML
 
-printf '<div class="cover"><h1>Moto Ranger<br>操作說明書</h1><p>汽機車維修紀錄系統 — 後台管理與前台網站</p><p>https://main.motoranger.net</p><p>%s</p></div>\n' "$DATE" >> manual.html
+printf '<div class="cover"><h1>Moto Ranger<br>操作說明書</h1><p>汽機車維修紀錄系統 — 後台管理與前台網站</p><p>https://motoranger.net</p><p>%s</p></div>\n' "$DATE" >> manual.html
 cat "$tmp/body.html" >> manual.html
 echo '</body></html>' >> manual.html
 

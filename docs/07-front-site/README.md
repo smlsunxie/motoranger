@@ -1,6 +1,6 @@
 # 07 前台網站
 
-前台 **<https://main.motoranger.net>** 是對外形象頁與維修動態看板,不需登入。
+前台 **<https://motoranger.net>** 是對外形象頁與維修動態看板,不需登入。
 
 ![前台首頁](images/home.png)
 

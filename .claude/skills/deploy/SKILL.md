@@ -1,13 +1,13 @@
 ---
 name: deploy
-description: 部署 motoranger 到線上(main.motoranger.net)。觸發詞:「部署」「deploy」「更新線上」「更新站點」「上線」。
+description: 部署 motoranger 到線上(motoranger.net)。觸發詞:「部署」「deploy」「更新線上」「更新站點」「上線」。
 ---
 
 # Motoranger 線上部署
 
 ## 環境資訊
 
-- **網址**:https://main.motoranger.net(Caddy 自動 Let's Encrypt)
+- **網址**:https://motoranger.net(Caddy 自動 Let's Encrypt)
 - **主機**:Linode jp-osa(大阪),`ssh root@172.235.215.143`(SSH 金鑰 `~/.ssh/id_ed25519`)
 - **專案路徑**:`/opt/motoranger`
 - **架構**:docker compose 三容器 — `caddy`(80/443 反代)+ `app`(Laravel Octane/FrankenPHP,容器內 8000)+ `mysql`(8.4)
@@ -43,8 +43,8 @@ description: 部署 motoranger 到線上(main.motoranger.net)。觸發詞:「部
 4. **驗證**
 
    ```bash
-   curl -s -o /dev/null -w "front: %{http_code}\n"  https://main.motoranger.net/
-   curl -s -o /dev/null -w "admin: %{http_code}\n"  https://main.motoranger.net/admin/login
+   curl -s -o /dev/null -w "front: %{http_code}\n"  https://motoranger.net/
+   curl -s -o /dev/null -w "admin: %{http_code}\n"  https://motoranger.net/admin/login
    ssh root@172.235.215.143 'docker ps --format "{{.Names}} {{.Status}}"'
    ```
 
