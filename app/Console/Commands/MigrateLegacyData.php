@@ -303,8 +303,18 @@ class MigrateLegacyData extends Command
 
     protected function migrateParts(): void
     {
+        // 舊站 tag → 零件分類(「未分類」等無意義標籤略過)
+        $tags = $this->src()->table('tag_links as l')
+            ->join('tags as t', 't.id', '=', 'l.tag_id')
+            ->where('l.type', 'part')
+            ->whereNotIn('t.name', ['未分類', '不使用', 'dd'])
+            ->orderBy('l.id')
+            ->get(['l.tag_ref', 't.name'])
+            ->groupBy('tag_ref')
+            ->map(fn ($rows) => $rows->pluck('name')->map(fn ($n) => trim($n))->unique()->values()->all());
+
         $count = 0;
-        $this->src()->table('part')->orderBy('id')->chunk(500, function ($parts) use (&$count) {
+        $this->src()->table('part')->orderBy('id')->chunk(500, function ($parts) use (&$count, $tags) {
             $rows = [];
             foreach ($parts as $p) {
                 $rows[] = [
@@ -312,6 +322,7 @@ class MigrateLegacyData extends Command
                     'store_id' => $p->store_id,
                     'sku' => $p->name,
                     'name' => $p->title ?: $p->name,
+                    'tags' => isset($tags[$p->id]) ? json_encode($tags[$p->id], JSON_UNESCAPED_UNICODE) : null,
                     'cost' => max(0, $p->cost),
                     'price' => max(0, $p->price),
                     'stock_qty' => $p->stock_count,
@@ -408,45 +419,45 @@ class MigrateLegacyData extends Command
             ->leftJoin('part as p', 'p.id', '=', 'd.part_id')
             ->select('d.*', 'p.title as part_title', 'p.name as part_name')
             ->orderBy('d.id')->chunk(1000, function ($details) use (&$count, &$photos, $orderIds, $partIds) {
-            $rows = [];
-            foreach ($details as $d) {
-                if (! isset($orderIds[$d->head_id])) {
-                    continue;
-                }
-                $qty = max(1, (int) $d->qty);
-                $price = max(0, $d->price);
+                $rows = [];
+                foreach ($details as $d) {
+                    if (! isset($orderIds[$d->head_id])) {
+                        continue;
+                    }
+                    $qty = max(1, (int) $d->qty);
+                    $price = max(0, $d->price);
 
-                $name = $d->part_title ?: ($d->part_name ?: $d->name);
+                    $name = $d->part_title ?: ($d->part_name ?: $d->name);
 
-                $rows[] = [
-                    'id' => $d->id,
-                    'repair_order_id' => $d->head_id,
-                    'part_id' => isset($partIds[$d->part_id]) ? $d->part_id : null,
-                    'type' => 'part',
-                    'name' => $name,
-                    'qty' => $qty,
-                    'price' => $price,
-                    'cost' => max(0, $d->cost),
-                    'subtotal' => $qty * $price,
-                    'note' => $d->description,
-                    'created_at' => $d->date_created,
-                    'updated_at' => $d->last_updated,
-                ];
-
-                if ($path = $this->legacyImage($d->name, $d->main_image)) {
-                    $photos[] = [
-                        'imageable_type' => 'App\\Models\\RepairOrder',
-                        'imageable_id' => $d->head_id,
-                        'path' => $path,
-                        'caption' => $name,
+                    $rows[] = [
+                        'id' => $d->id,
+                        'repair_order_id' => $d->head_id,
+                        'part_id' => isset($partIds[$d->part_id]) ? $d->part_id : null,
+                        'type' => 'part',
+                        'name' => $name,
+                        'qty' => $qty,
+                        'price' => $price,
+                        'cost' => max(0, $d->cost),
+                        'subtotal' => $qty * $price,
+                        'note' => $d->description,
                         'created_at' => $d->date_created,
-                        'updated_at' => $d->date_created,
+                        'updated_at' => $d->last_updated,
                     ];
+
+                    if ($path = $this->legacyImage($d->name, $d->main_image)) {
+                        $photos[] = [
+                            'imageable_type' => 'App\\Models\\RepairOrder',
+                            'imageable_id' => $d->head_id,
+                            'path' => $path,
+                            'caption' => $name,
+                            'created_at' => $d->date_created,
+                            'updated_at' => $d->date_created,
+                        ];
+                    }
                 }
-            }
-            DB::table('repair_order_items')->insert($rows);
-            $count += count($rows);
-        });
+                DB::table('repair_order_items')->insert($rows);
+                $count += count($rows);
+            });
 
         foreach (array_chunk($photos, 500) as $chunk) {
             DB::table('photos')->insert($chunk);

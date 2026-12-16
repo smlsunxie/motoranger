@@ -17,6 +17,7 @@ use App\Models\Part;
 use App\Models\RepairOrder;
 use App\Models\User;
 use App\Models\Vehicle;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -223,6 +224,59 @@ class AdminSmokeTest extends TestCase
 
         $order = RepairOrder::where('vehicle_id', $vehicle->id)->latest('id')->first();
         $this->assertSame($part->id, (int) $order->items()->first()->part_id);
+    }
+
+    public function test_repair_order_form_picks_parts_by_category(): void
+    {
+        $this->actingAs($this->admin);
+
+        $vehicle = Vehicle::create(['plate_no' => 'PICK-1']);
+        $oil = Part::create(['name' => 'FK10w40', 'price' => 300, 'cost' => 200, 'tags' => ['機油']]);
+        $tire = Part::create(['name' => '2.50-17內胎', 'price' => 250, 'tags' => ['輪胎']]);
+
+        $this->assertSame(['機油', '輪胎'], collect(Part::allTags())->sort()->values()->all());
+
+        Livewire::test(CreateRepairOrder::class)
+            ->fillForm([
+                'vehicle_id' => $vehicle->id,
+                'status' => 'quote',
+                'date' => today()->toDateString(),
+            ])
+            // 跨分類複選:先前勾的機油在切到輪胎分類後仍保留
+            ->callAction(TestAction::make('pickParts')->schemaComponent('partPicker', 'form'), data: [
+                'category' => '輪胎',
+                'part_ids' => [$oil->id, $tire->id],
+            ])
+            ->assertHasNoActionErrors()
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $order = RepairOrder::where('vehicle_id', $vehicle->id)->latest('id')->first();
+        $items = $order->items()->orderBy('sort')->get();
+        $this->assertSame(['FK10w40', '2.50-17內胎'], $items->pluck('name')->all(), '預設空白列應被移除,只留挑選的項目');
+        $this->assertSame($oil->id, (int) $items[0]->part_id);
+        $this->assertSame(550, (int) $order->fresh()->total);
+    }
+
+    public function test_vehicle_profile_create_order_picks_parts(): void
+    {
+        $this->actingAs($this->admin);
+
+        $vehicle = Vehicle::create(['plate_no' => 'PICK-2']);
+        $oil = Part::create(['name' => 'FK10w40', 'price' => 300, 'tags' => ['機油']]);
+
+        Livewire::test(VehicleProfile::class, ['record' => $vehicle->id])
+            ->mountAction('createOrder')
+            ->callAction(TestAction::make('pickParts')->schemaComponent('partPicker', 'mountedActionSchema0'), data: [
+                'category' => '機油',
+                'part_ids' => [$oil->id],
+            ])
+            ->assertHasNoActionErrors()
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        $order = RepairOrder::where('vehicle_id', $vehicle->id)->latest('id')->first();
+        $this->assertSame('FK10w40', $order->items()->first()->name);
     }
 
     public function test_vehicle_profile_rephoto_action(): void

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Parts\Tables;
 
+use App\Models\Part;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -9,8 +10,10 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PartsTable
 {
@@ -27,6 +30,9 @@ class PartsTable
                 TextColumn::make('name')
                     ->label('品名')
                     ->searchable(),
+                TextColumn::make('tags')
+                    ->label('分類')
+                    ->badge(),
                 TextColumn::make('spec')
                     ->label('規格')
                     ->searchable(),
@@ -64,6 +70,13 @@ class PartsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('tag')
+                    ->label('分類')
+                    ->options(fn () => collect(Part::allTags())->mapWithKeys(fn ($t) => [$t => $t])->all())
+                    ->query(fn (Builder $query, array $data) => $query->when(
+                        $data['value'] ?? null,
+                        fn (Builder $q, $tag) => $q->whereJsonContains('tags', $tag),
+                    )),
                 TrashedFilter::make(),
             ])
             ->recordActions([

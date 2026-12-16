@@ -7,6 +7,7 @@ use App\Enums\RepairOrderStatus;
 use App\Filament\Resources\RepairOrders\RepairOrderResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\Part;
+use App\Support\PartPicker;
 use App\Support\PhotoUpload;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -117,6 +118,7 @@ class VehicleProfile extends Page
                             TextInput::make('price')->label('單價')->numeric()->default(0)->columnSpan(2),
                             PhotoUpload::make('photos')->label('項目照片')->columnSpanFull(),
                         ]),
+                    PartPicker::make('items', 'photos'),
                     Textarea::make('note')->label('維修描述 / 客戶反映')->rows(2),
                     PhotoUpload::make('photos')->label('現場照片'),
                 ])

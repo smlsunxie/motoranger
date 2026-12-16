@@ -8,6 +8,7 @@ use App\Models\Brand;
 use App\Models\Customer;
 use App\Models\Part;
 use App\Models\Vehicle;
+use App\Support\PartPicker;
 use App\Support\PhotoUpload;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -193,6 +194,7 @@ class RepairOrderForm
                                         }
                                     }),
                             ]),
+                        PartPicker::make('items', 'item_photos'),
                     ]),
 
                 Section::make('金額')

@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Parts\Schemas;
 
+use App\Models\Part;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -22,6 +24,11 @@ class PartForm
                 TextInput::make('name')
                     ->label('品名')
                     ->required(),
+                TagsInput::make('tags')
+                    ->label('分類')
+                    ->placeholder('例如:輪胎、機油')
+                    ->helperText('建立維修紀錄時,「挑選維修項目」會依分類展開零件。')
+                    ->suggestions(fn () => Part::allTags()),
                 TextInput::make('spec')
                     ->label('規格'),
                 TextInput::make('unit')
