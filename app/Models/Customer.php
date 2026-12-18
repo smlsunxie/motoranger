@@ -12,6 +12,9 @@ class Customer extends Model
 {
     use SoftDeletes;
 
+    /** 舊系統轉移時,無車主車輛共用的預設客戶 */
+    public const PLACEHOLDER_NAME = '(未指定客戶)';
+
     protected $guarded = [];
 
     protected $hidden = ['password'];
@@ -42,6 +45,11 @@ class Customer extends Model
     public function notes(): MorphMany
     {
         return $this->morphMany(Note::class, 'notable')->latest();
+    }
+
+    public function isPlaceholder(): bool
+    {
+        return $this->name === self::PLACEHOLDER_NAME;
     }
 
     /** 前台公開顯示用:只露姓氏 */

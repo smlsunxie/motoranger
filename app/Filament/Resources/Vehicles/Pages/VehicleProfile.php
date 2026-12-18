@@ -6,6 +6,7 @@ use App\Enums\RepairItemType;
 use App\Enums\RepairOrderStatus;
 use App\Filament\Resources\RepairOrders\RepairOrderResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
+use App\Models\Customer;
 use App\Models\Part;
 use App\Support\PartPicker;
 use App\Support\PhotoUpload;
@@ -191,6 +192,90 @@ class VehicleProfile extends Page
                 ->color('gray')
                 ->url(fn () => VehicleResource::getUrl('edit', ['record' => $this->record])),
         ];
+    }
+
+    /** 有實際車主(非空、非舊系統預設客戶) */
+    public function hasRealOwner(): bool
+    {
+        return $this->record->customer && ! $this->record->customer->isPlaceholder();
+    }
+
+    /** 登錄 / 更換車主:搜尋既有客戶,找不到可直接新增 */
+    public function setOwnerAction(): Action
+    {
+        $label = fn (?Customer $c) => $c ? trim("{$c->name} {$c->mobile}") : null;
+
+        return Action::make('setOwner')
+            ->label(fn () => $this->hasRealOwner() ? '更換車主' : '登錄車主')
+            ->icon('heroicon-o-user-plus')
+            ->size('sm')
+            ->modalHeading(fn () => $this->hasRealOwner() ? '更換車主' : '登錄車主')
+            ->modalSubmitActionLabel('儲存')
+            ->schema([
+                Select::make('customer_id')
+                    ->label('車主')
+                    ->helperText('輸入姓名或手機搜尋既有客戶;找不到請按右側「+」新增。')
+                    ->searchable()
+                    ->getSearchResultsUsing(fn (string $search) => Customer::query()
+                        ->where('name', '!=', Customer::PLACEHOLDER_NAME)
+                        ->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('mobile', 'like', "%{$search}%"))
+                        ->limit(50)
+                        ->get()
+                        ->mapWithKeys(fn (Customer $c) => [$c->id => $label($c)])
+                        ->all())
+                    ->getOptionLabelUsing(fn ($value) => $label(Customer::find($value)))
+                    ->createOptionForm([
+                        TextInput::make('name')->label('姓名')->required(),
+                        TextInput::make('mobile')->label('手機'),
+                        TextInput::make('phone')->label('電話'),
+                        TextInput::make('address')->label('地址'),
+                    ])
+                    ->createOptionUsing(fn (array $data) => Customer::create($data)->getKey())
+                    ->required(),
+            ])
+            ->action(function (array $data) {
+                $old = $this->record->customer;
+                $newId = (int) $data['customer_id'];
+
+                // 原本無車主(或舊系統預設客戶)→ 這台車過去的維修單一併歸給新車主;
+                // 一般「更換車主」(過戶)則保留舊單在原車主名下
+                if (! $old || $old->isPlaceholder()) {
+                    $this->record->repairOrders()
+                        ->where(fn ($q) => $q->whereNull('customer_id')->orWhere('customer_id', $old?->id))
+                        ->update(['customer_id' => $newId]);
+                }
+
+                $this->record->update(['customer_id' => $newId]);
+                $this->record->load('customer');
+
+                Notification::make()->title('已更新車主')->success()->send();
+            });
+    }
+
+    /** 編輯目前車主的聯絡資料 */
+    public function editOwnerAction(): Action
+    {
+        return Action::make('editOwner')
+            ->label('編輯')
+            ->icon('heroicon-o-pencil-square')
+            ->color('gray')
+            ->size('sm')
+            ->visible(fn () => $this->hasRealOwner())
+            ->modalHeading('編輯車主資料')
+            ->modalSubmitActionLabel('儲存')
+            ->fillForm(fn () => $this->record->customer?->only(['name', 'mobile', 'phone', 'email', 'address']) ?? [])
+            ->schema([
+                TextInput::make('name')->label('姓名')->required(),
+                TextInput::make('mobile')->label('手機'),
+                TextInput::make('phone')->label('電話'),
+                TextInput::make('email')->label('Email')->email(),
+                TextInput::make('address')->label('地址'),
+            ])
+            ->action(function (array $data) {
+                $this->record->customer->update($data);
+
+                Notification::make()->title('已更新車主資料')->success()->send();
+            });
     }
 
     /** 重拍 / 補拍車輛照片(header 按鈕與「點圖片」皆會觸發此 action) */

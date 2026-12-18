@@ -279,6 +279,38 @@ class AdminSmokeTest extends TestCase
         $this->assertSame('FK10w40', $order->items()->first()->name);
     }
 
+    public function test_vehicle_profile_set_owner_for_placeholder_vehicle(): void
+    {
+        $this->actingAs($this->admin);
+
+        $placeholder = Customer::create(['name' => Customer::PLACEHOLDER_NAME]);
+        $vehicle = Vehicle::create(['plate_no' => 'OWN-1', 'customer_id' => $placeholder->id]);
+        $other = Vehicle::create(['plate_no' => 'OWN-2', 'customer_id' => $placeholder->id]);
+        $order = RepairOrder::create(['vehicle_id' => $vehicle->id, 'customer_id' => $placeholder->id, 'date' => today()]);
+        $owner = Customer::create(['name' => '王小明', 'mobile' => '0912345678']);
+
+        $this->get(VehicleResource::getUrl('profile', ['record' => $vehicle]))
+            ->assertOk()
+            ->assertSee('登錄車主')
+            ->assertDontSee(Customer::PLACEHOLDER_NAME);
+
+        Livewire::test(VehicleProfile::class, ['record' => $vehicle->id])
+            ->callAction('setOwner', data: ['customer_id' => $owner->id])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame($owner->id, (int) $vehicle->fresh()->customer_id);
+        $this->assertSame($owner->id, (int) $order->fresh()->customer_id, '原本無車主的維修單應一併歸給新車主');
+        $this->assertSame($placeholder->id, (int) $other->fresh()->customer_id, '其他共用預設客戶的車輛不受影響');
+        $this->assertSame(Customer::PLACEHOLDER_NAME, $placeholder->fresh()->name);
+
+        Livewire::test(VehicleProfile::class, ['record' => $vehicle->id])
+            ->assertActionVisible('editOwner')
+            ->callAction('editOwner', data: ['name' => '王小明', 'mobile' => '0987654321'])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame('0987654321', $owner->fresh()->mobile);
+    }
+
     public function test_vehicle_profile_rephoto_action(): void
     {
         $this->actingAs($this->admin);

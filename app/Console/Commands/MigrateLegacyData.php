@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\UserRole;
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Database\Connection;
@@ -257,7 +258,7 @@ class MigrateLegacyData extends Command
                 $customerId = $p->user_id;
                 if (! $customerId || ! isset($this->customerIds[$customerId])) {
                     $orphanCustomerId ??= DB::table('customers')->insertGetId([
-                        'name' => '(未指定客戶)',
+                        'name' => Customer::PLACEHOLDER_NAME,
                         'description' => '舊系統無車主之車輛歸屬',
                         'created_at' => now(),
                         'updated_at' => now(),

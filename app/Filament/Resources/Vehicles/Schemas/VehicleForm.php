@@ -29,7 +29,13 @@ class VehicleForm
                             ->relationship('customer', 'name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => trim("{$record->name} {$record->mobile}"))
                             ->searchable(['name', 'mobile'])
-                            ->preload(),
+                            ->preload()
+                            ->createOptionForm([
+                                TextInput::make('name')->label('姓名')->required(),
+                                TextInput::make('mobile')->label('手機'),
+                                TextInput::make('phone')->label('電話'),
+                                TextInput::make('address')->label('地址'),
+                            ]),
                         TextInput::make('plate_no')
                             ->label('車牌號碼')
                             ->required(),

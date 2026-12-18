@@ -1,5 +1,6 @@
 @php
     $vehicle = $this->record;
+    $owner = $this->hasRealOwner() ? $vehicle->customer : null;
     $orders = $this->getOrders();
     $unpaid = $orders->sum(fn ($o) => max(0, (int) $o->total - (int) $o->paid_amount));
     $cover = $vehicle->photos->first()?->url
@@ -61,15 +62,25 @@
         {{-- 車主資料 --}}
         <x-filament::section>
             <x-slot name="heading">車主資料</x-slot>
+            <x-slot name="afterHeader">
+                <div class="flex gap-2">
+                    {{ $this->editOwnerAction }}
+                    {{ $this->setOwnerAction }}
+                </div>
+            </x-slot>
+
+            @unless ($owner)
+                <p class="mb-2 text-sm text-warning-600 dark:text-warning-400">尚未登錄車主,請按右上「登錄車主」。</p>
+            @endunless
 
             <dl class="divide-y divide-gray-100 text-sm dark:divide-white/10">
                 @foreach ([
-                    '姓名' => $vehicle->customer?->name,
-                    '手機' => $vehicle->customer?->mobile,
-                    '電話' => $vehicle->customer?->phone,
-                    'Email' => $vehicle->customer?->email,
-                    '地址' => $vehicle->customer?->address,
-                    '備註' => $vehicle->customer?->description,
+                    '姓名' => $owner?->name,
+                    '手機' => $owner?->mobile,
+                    '電話' => $owner?->phone,
+                    'Email' => $owner?->email,
+                    '地址' => $owner?->address,
+                    '備註' => $owner?->description,
                 ] as $label => $value)
                     <div class="flex justify-between gap-4 py-2">
                         <dt class="text-gray-500 dark:text-gray-400">{{ $label }}</dt>
