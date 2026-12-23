@@ -45,6 +45,29 @@
     .notes button { margin-top: 8px; padding: 8px 24px; background: #f59e0b; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
     .flash { background: #ecfdf5; color: #047857; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; }
     .error { color: #dc2626; font-size: 12px; margin-top: 4px; }
+    .items .col-no { width: 36px; }
+    .items .col-type { width: 60px; }
+    .items .col-qty { width: 60px; }
+    .items .col-price { width: 90px; }
+    .items .col-subtotal { width: 100px; }
+    /* 手機螢幕(不影響列印):隱藏序號與類型欄,類型改列在項目名稱下方,讓項目欄更寬 */
+    @media screen and (max-width: 600px) {
+        body { padding: 16px; }
+        .print-btn { position: static; display: block; margin: 0 0 12px auto; }
+        .header { flex-direction: column; gap: 8px; }
+        .header h1 { font-size: 20px; letter-spacing: 2px; }
+        .meta { text-align: left; }
+        .info-grid { gap: 4px 12px; }
+        .items th, .items td { padding: 6px; }
+        .items .col-no, .items .col-type { display: none; }
+        .items .col-name { overflow-wrap: anywhere; }
+        .items td.col-name::after { content: attr(data-type); display: block; font-size: 11px; color: #666; }
+        .items .col-qty { width: 40px; }
+        .items .col-price, .items .col-subtotal { width: 64px; }
+        .footer { flex-direction: column; align-items: stretch; gap: 24px; margin-top: 64px; }
+        .sign { gap: 24px; }
+        .sign div { flex: 1; width: auto; }
+    }
     @media print { .print-btn, .notes, .photos { display: none; } body { padding: 0; } }
 </style>
 </head>
@@ -76,23 +99,23 @@
     <div><span class="label">承辦技師</span>{{ $order->user?->name }}</div>
 </div>
 
-<table>
+<table class="items">
     <thead>
         <tr>
-            <th style="width:36px">#</th>
-            <th>項目</th>
-            <th style="width:60px">類型</th>
-            <th class="num" style="width:60px">數量</th>
-            <th class="num" style="width:90px">單價</th>
-            <th class="num" style="width:100px">小計</th>
+            <th class="col-no">#</th>
+            <th class="col-name">項目</th>
+            <th class="col-type">類型</th>
+            <th class="num col-qty">數量</th>
+            <th class="num col-price">單價</th>
+            <th class="num col-subtotal">小計</th>
         </tr>
     </thead>
     <tbody>
         @foreach($order->items as $i => $item)
         <tr>
-            <td>{{ $i + 1 }}</td>
-            <td>{{ $item->name }}</td>
-            <td>{{ $item->type->getLabel() }}</td>
+            <td class="col-no">{{ $i + 1 }}</td>
+            <td class="col-name" data-type="{{ $item->type->getLabel() }}">{{ $item->name }}</td>
+            <td class="col-type">{{ $item->type->getLabel() }}</td>
             <td class="num">{{ $item->qty }}</td>
             <td class="num">{{ number_format($item->price) }}</td>
             <td class="num">{{ number_format($item->subtotal) }}</td>
