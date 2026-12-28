@@ -106,7 +106,7 @@ class AdminSmokeTest extends TestCase
             ->assertSee('換機油')
             ->assertSee('建立維修紀錄')
             ->assertSee('重拍車輛圖')
-            // 每筆維修紀錄有列印估價單連結
+            // 每筆維修紀錄有列印維修單連結
             ->assertSee(route('repair-orders.quote', $order), false);
     }
 

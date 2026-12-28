@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>估價單 {{ $order->order_no }}</title>
+<title>維修單 {{ $order->order_no }}</title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -76,7 +76,7 @@
 
 <div class="header">
     <div>
-        <h1>{{ $order->store?->name ?? 'Motoranger' }} 估價單</h1>
+        <h1>{{ $order->store?->name ?? 'Motoranger' }} 維修單</h1>
         <div class="store-info">
             @if($order->store?->address) 地址:{{ $order->store->address }}<br> @endif
             @if($order->store?->phone) 電話:{{ $order->store->phone }} @endif

@@ -112,7 +112,7 @@
                                 <x-filament::badge :color="$order->status->getColor()">{{ $order->status->getLabel() }}</x-filament::badge>
                                 <a href="{{ route('repair-orders.quote', $order) }}"
                                    target="_blank"
-                                   title="列印估價單"
+                                   title="列印維修單"
                                    class="text-gray-400 transition hover:text-primary-600 dark:hover:text-primary-400">
                                     <x-filament::icon icon="heroicon-o-printer" class="h-5 w-5" />
                                 </a>

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\RepairOrders\Tables;
 
 use App\Enums\RepairOrderStatus;
+use App\Filament\Resources\RepairOrders\Actions\MarkPaidAction;
 use App\Models\RepairOrder;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -69,8 +70,9 @@ class RepairOrdersTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                MarkPaidAction::make()->label('已收款'),
                 Action::make('print')
-                    ->label('估價單')
+                    ->label('維修單')
                     ->icon('heroicon-o-printer')
                     ->url(fn (RepairOrder $record) => route('repair-orders.quote', $record))
                     ->openUrlInNewTab(),
@@ -78,6 +80,7 @@ class RepairOrdersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    MarkPaidAction::bulk(),
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),
                     RestoreBulkAction::make(),

@@ -17,7 +17,7 @@ if (app()->environment('local')) {
     });
 }
 
-// 估價單列印(後台人員)
+// 維修單列印(後台人員)
 Route::get('/repair-orders/{repairOrder}/quote', RepairOrderQuoteController::class)
     ->middleware('auth')
     ->name('repair-orders.quote');

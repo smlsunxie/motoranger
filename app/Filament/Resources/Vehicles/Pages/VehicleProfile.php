@@ -62,6 +62,11 @@ class VehicleProfile extends Page
                 ->icon('heroicon-o-plus')
                 ->modalHeading('建立維修紀錄')
                 ->modalSubmitActionLabel('建立')
+                ->extraModalFooterActions(fn (Action $action): array => [
+                    $action->makeModalSubmitAction('createPaid', arguments: ['paid' => true])
+                        ->label('建立並已收款')
+                        ->color('success'),
+                ])
                 ->stickyModalFooter()
                 ->schema([
                     Select::make('status')
@@ -124,7 +129,7 @@ class VehicleProfile extends Page
                     Textarea::make('note')->label('維修描述 / 客戶反映')->rows(2),
                     PhotoUpload::make('photos')->label('現場照片'),
                 ])
-                ->action(function (array $data) {
+                ->action(function (array $data, array $arguments) {
                     $order = $this->record->repairOrders()->create([
                         'store_id' => Auth::user()?->store_id,
                         'customer_id' => $this->record->customer_id,
@@ -179,7 +184,14 @@ class VehicleProfile extends Page
                         $this->record->update(['mileage' => (int) $data['mileage']]);
                     }
 
-                    Notification::make()->title("維修單 {$order->order_no} 已建立")->success()->send();
+                    $title = "維修單 {$order->order_no} 已建立";
+
+                    if ($arguments['paid'] ?? false) {
+                        $payment = $order->collectBalance();
+                        $title .= $payment ? ',已收款 $ '.number_format($payment->amount) : '(金額為 0,未登記收款)';
+                    }
+
+                    Notification::make()->title($title)->success()->send();
 
                     return redirect(RepairOrderResource::getUrl('view', ['record' => $order]));
                 }),

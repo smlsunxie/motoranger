@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Moto Ranger - 摩托機車線上維修記錄' }}</title>
-    <meta name="description" content="Moto Ranger 線上摩托維修記錄,不再忘記何時加機油!支援拍照記錄、估價單列印、QR Code 查詢維修進度。">
+    <meta name="description" content="Moto Ranger 線上摩托維修記錄,不再忘記何時加機油!支援拍照記錄、維修單列印、QR Code 查詢維修進度。">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">

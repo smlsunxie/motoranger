@@ -29,7 +29,7 @@ class EditRepairOrder extends EditRecord
     {
         return [
             Action::make('print')
-                ->label('列印估價單')
+                ->label('列印維修單')
                 ->icon('heroicon-o-printer')
                 ->color('gray')
                 ->url(fn (RepairOrder $record) => route('repair-orders.quote', $record))

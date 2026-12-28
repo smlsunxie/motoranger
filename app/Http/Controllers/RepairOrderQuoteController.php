@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\URL;
 
 class RepairOrderQuoteController extends Controller
 {
-    /** 估價單列印頁(後台,需登入) */
+    /** 維修單列印頁(後台,需登入) */
     public function __invoke(RepairOrder $repairOrder)
     {
         $repairOrder->load(['customer', 'vehicle.brand', 'items', 'store', 'user']);

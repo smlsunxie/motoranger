@@ -24,10 +24,10 @@ class EditQuoteActionTest extends TestCase
 
         $this->get("/admin/repair-orders/{$order->id}/edit")
             ->assertOk()
-            ->assertSee('列印估價單')
+            ->assertSee('列印維修單')
             ->assertSee(route('repair-orders.quote', $order));
 
-        // 估價單列印頁本身可開啟
+        // 維修單列印頁本身可開啟
         $this->get(route('repair-orders.quote', $order))->assertOk()->assertSee($order->order_no);
     }
 
