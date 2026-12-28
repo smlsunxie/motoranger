@@ -26,7 +26,7 @@ description: 部署 motoranger 到線上(motoranger.net)。觸發詞:「部署�
 
    ```bash
    rsync -az --delete \
-     --exclude .git --exclude /legacy --exclude node_modules --exclude vendor \
+     --exclude .git --exclude /legacy --exclude node_modules --exclude /vendor \
      --exclude frankenphp --exclude database/database.sqlite --exclude .env \
      --exclude storage/ --exclude docs/ \
      ./ root@172.235.215.143:/opt/motoranger/

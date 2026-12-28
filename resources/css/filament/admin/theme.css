@@ -2,3 +2,20 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+
+/* 側邊欄項目右側的「在新分頁開啟」圖示 */
+.app-sidebar-item-has-new-tab {
+    @apply relative;
+
+    & > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+        @apply me-8;
+    }
+}
+
+.app-sidebar-item-new-tab {
+    @apply absolute end-0 top-0 flex size-10 items-center justify-center rounded-lg text-gray-400 outline-hidden transition duration-75 hover:text-primary-600 focus-visible:text-primary-600 dark:text-gray-500 dark:hover:text-primary-400 dark:focus-visible:text-primary-400;
+
+    & > svg {
+        @apply size-4;
+    }
+}
